@@ -84,7 +84,7 @@ function reset() {
   input.value = '';
   timer.textContent = state.duration;
   progress.style.transform = 'scaleX(0)';
-  status.textContent = 'Listo para empezar';
+  status.textContent = 'Escribe para comenzar';
   liveWpm.textContent = '0';
   liveAccuracy.textContent = '—';
   accuracyFill.style.transform = 'scaleX(0)';

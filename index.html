@@ -28,8 +28,8 @@
     <section id="practica" class="workspace" aria-label="Práctica de mecanografía">
       <div class="practice">
         <div class="panel-heading">
-          <div><h2>Tu práctica comienza aquí</h2><p>El tiempo empieza cuando escribes la primera letra.</p></div>
-          <span class="live-dot" id="status">Listo para empezar</span>
+          <div><h2>Tu práctica comienza aquí</h2><p>Escribe la palabra oscura; el temporizador arrancará con tu primera letra.</p></div>
+          <span class="live-dot" id="status">Escribe para comenzar</span>
         </div>
         <div class="controls">
           <span class="control-label">Duración</span>
@@ -47,7 +47,7 @@
         <div id="typing-area" class="typing-surface" tabindex="0" role="group" aria-label="Palabras para escribir. Pulsa aquí y empieza a teclear.">
           <div id="reading" class="reading" aria-hidden="true"></div>
           <span id="current-word" class="sr-only" aria-live="polite"></span>
-          <span class="surface-hint">Haz clic aquí o empieza a escribir · Espacio para avanzar</span>
+          <span id="start-hint" class="surface-hint">Empieza aquí: escribe la palabra más oscura</span>
           <input id="typing-input" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe las palabras que aparecen en la pantalla">
         </div>
         <div id="result" class="result" aria-live="polite">
