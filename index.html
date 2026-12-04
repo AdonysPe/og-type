@@ -36,6 +36,7 @@
       <div class="option-group" role="group" aria-label="Idioma">
         <button type="button" data-language="es">es</button>
         <button type="button" data-language="en">en</button>
+        <button type="button" id="accents-toggle" aria-pressed="true" aria-describedby="accents-help">tildes</button>
       </div>
       <span class="divider" aria-hidden="true"></span>
       <button type="button" class="icon-button" id="sound-toggle" aria-pressed="true" aria-label="Sonido de teclas">
@@ -44,6 +45,8 @@
       </button>
     </div>
   </header>
+
+  <span class="sr-only" id="accents-help">Activa o quita las tildes del texto en español.</span>
 
   <main class="stage">
     <section class="test" id="test" aria-label="Prueba de mecanografía">
@@ -71,19 +74,45 @@
       </button>
     </section>
 
-    <section class="result" id="result" hidden aria-live="polite" aria-labelledby="result-title">
+    <section class="result" id="result" hidden aria-labelledby="result-title">
       <h1 class="sr-only" id="result-title">Resultado</h1>
-      <div class="result-stats">
-        <div><span>ppm</span><strong id="result-wpm">0</strong></div>
-        <div><span>precisión</span><strong id="result-accuracy">0%</strong></div>
+      <div class="result-head" aria-live="polite">
+        <div class="stat"><span>ppm</span><strong id="result-wpm">0</strong></div>
+        <div class="stat"><span>precisión</span><strong id="result-accuracy">0%</strong></div>
+        <div class="stat stat-small"><span id="result-delta-label">vs. tu mejor marca</span><strong id="result-delta">—</strong></div>
         <div class="result-meta">
           <span id="result-config"></span>
           <span id="result-words"></span>
-          <span id="result-best"></span>
         </div>
       </div>
-      <div class="result-actions">
-        <button type="button" class="primary-button" id="again">Otra vez</button>
+
+      <div class="panel">
+        <div class="panel-title"><span>ritmo durante la sesión</span><span>ppm por segundo</span></div>
+        <div class="chart" id="result-chart" role="img"></div>
+        <div class="chart-axis"><span>0 s</span><span id="result-axis-mid"></span><span id="result-axis-end"></span></div>
+      </div>
+
+      <div class="result-grid">
+        <div class="panel" id="result-keys">
+          <div class="panel-heading">
+            <h2>teclas que te frenaron</h2>
+            <p>más naranja, más errores.</p>
+          </div>
+          <div class="keyboard" id="result-keyboard" role="img"></div>
+          <div class="chips" id="result-chips"></div>
+        </div>
+
+        <div class="panel next">
+          <div class="panel-heading">
+            <h2>siguiente paso</h2>
+            <p id="result-next"></p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="primary-button" id="practice-keys">Practicar estas teclas</button>
+            <button type="button" class="secondary-button" id="repeat">Repetir la misma prueba</button>
+            <button type="button" class="secondary-button" id="again">Nueva prueba</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>

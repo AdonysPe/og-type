@@ -18,7 +18,7 @@ function write(key, value) {
   }
 }
 
-const DEFAULT_PREFS = { mode: 'palabras', duration: 30, language: 'es', sound: true };
+const DEFAULT_PREFS = { mode: 'palabras', duration: 30, language: 'es', accents: true, sound: true };
 
 export const loadPrefs = () => ({ ...DEFAULT_PREFS, ...read(PREFS_KEY, {}) });
 export const savePrefs = (prefs) => write(PREFS_KEY, prefs);

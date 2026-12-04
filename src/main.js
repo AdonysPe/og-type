@@ -1,6 +1,7 @@
 // Punto de entrada: conecta la lógica de la prueba con la interfaz, el teclado y los sonidos.
 import * as test from './typing-test.js';
 import { renderWords, paintWord, placeCaret, scrollToWord } from './render.js';
+import { renderResult } from './results.js';
 import * as sound from './sounds.js';
 import { loadPrefs, savePrefs, loadBest, saveBest } from './storage.js';
 
@@ -17,14 +18,23 @@ const ui = {
   liveWpm: $('#live-wpm'),
   currentWord: $('#current-word'),
   soundToggle: $('#sound-toggle'),
-  durations: $('#durations'),
+  accentsToggle: $('#accents-toggle'),
   chrome: $$('.chrome'),
   result: {
     wpm: $('#result-wpm'),
     accuracy: $('#result-accuracy'),
+    delta: $('#result-delta'),
+    deltaLabel: $('#result-delta-label'),
     config: $('#result-config'),
     words: $('#result-words'),
-    best: $('#result-best'),
+    chart: $('#result-chart'),
+    axisMid: $('#result-axis-mid'),
+    axisEnd: $('#result-axis-end'),
+    keysPanel: $('#result-keys'),
+    keyboard: $('#result-keyboard'),
+    chips: $('#result-chips'),
+    nextText: $('#result-next'),
+    practiceKeys: $('#practice-keys'),
   },
 };
 
@@ -37,13 +47,14 @@ let scroll = 0;
 
 /* ---------- Ciclo de vida de la prueba ---------- */
 
-function newTest() {
+/** Empieza una prueba con las preferencias; `options` permite repetir un texto o centrarse en teclas. */
+function newTest(options = {}) {
   clearInterval(ticker);
-  current = test.createTest(prefs);
+  current = test.createTest({ ...prefs, ...options });
   scroll = 0;
   renderWords(ui.words, current.words);
   ui.input.value = '';
-  ui.timer.textContent = test.isTimed(current) ? prefs.duration : '0';
+  ui.timer.textContent = test.isTimed(current) ? current.duration : '0';
   ui.liveWpm.textContent = '0 ppm';
   ui.testSection.hidden = false;
   ui.resultSection.hidden = true;
@@ -61,6 +72,7 @@ function startIfNeeded() {
 
 function tick() {
   const now = Date.now();
+  test.sample(current, now);
   const remaining = test.remainingSeconds(current, now);
   ui.timer.textContent = test.isTimed(current) ? Math.ceil(remaining) : current.typed.length;
   ui.liveWpm.textContent = `${test.stats(current, now).wpm} ppm`;
@@ -69,26 +81,41 @@ function tick() {
 
 function endTest() {
   clearInterval(ticker);
-  test.finish(current, Date.now());
+  const now = Date.now();
+  test.sample(current, now);
+  test.finish(current, now);
   setTyping(false);
   showResult();
 }
 
 function showResult() {
-  const { wpm, accuracy, words } = test.stats(current, current.finishedAt);
-  const record = words > 0 && saveBest(current, wpm);
-  const best = loadBest(current);
-  const length = test.isTimed(current) ? `${current.duration}s` : 'libre';
+  const result = test.stats(current, current.finishedAt);
+  const previousBest = loadBest(current);
+  // Las rondas de teclas concretas usan palabras elegidas a propósito: no cuentan como marca.
+  if (result.words > 0 && !current.focusKeys) saveBest(current, result.wpm);
 
-  ui.result.wpm.textContent = wpm;
-  ui.result.accuracy.textContent = accuracy === null ? '—' : `${accuracy}%`;
-  ui.result.config.textContent = `${MODE_LABELS[current.mode]} · ${current.language} · ${length}`;
-  ui.result.words.textContent = `${words} palabras`;
-  ui.result.best.textContent = record ? '¡nuevo récord!' : best ? `mejor: ${best} ppm` : '';
+  renderResult(ui.result, {
+    ...result,
+    previousBest,
+    samples: current.samples,
+    errors: current.errors,
+    top: test.topErrors(current),
+    typo: test.firstTypo(current),
+    config: describe(current),
+    language: current.language,
+  });
 
   ui.testSection.hidden = true;
   ui.resultSection.hidden = false;
-  $('#again').focus();
+  (ui.result.practiceKeys.hidden ? $('#repeat') : ui.result.practiceKeys).focus();
+}
+
+/** Resumen de la configuración de una prueba, p. ej. «palabras · es sin tildes · 30s». */
+function describe({ mode, language, accents, duration, focusKeys }) {
+  const length = mode === 'zen' ? 'libre' : `${duration}s`;
+  const lang = language === 'es' && !accents && mode !== 'codigo' ? 'es sin tildes' : language;
+  const focus = focusKeys?.length ? ` · teclas ${focusKeys.join(' ')}` : '';
+  return `${MODE_LABELS[mode]} · ${lang} · ${length}${focus}`;
 }
 
 /** Mientras se escribe, la barra y las pistas se ocultan y salen del orden de tabulación. */
@@ -171,6 +198,8 @@ function applyPrefs() {
     b.disabled = prefs.mode === 'zen';
   });
   $$('[data-language]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.language === prefs.language));
+  ui.accentsToggle.setAttribute('aria-pressed', prefs.accents);
+  ui.accentsToggle.disabled = prefs.language !== 'es' || prefs.mode === 'codigo';
   ui.soundToggle.setAttribute('aria-pressed', prefs.sound);
   ui.soundToggle.title = prefs.sound ? 'Silenciar teclas' : 'Activar sonido de teclas';
   sound.setSoundEnabled(prefs.sound);
@@ -197,16 +226,32 @@ for (const [selector, toChange] of settings) {
   });
 }
 
+sound.bindButtonSound(ui.accentsToggle);
+ui.accentsToggle.addEventListener('click', () => {
+  updatePrefs({ accents: !prefs.accents });
+  newTest();
+});
+
 ui.soundToggle.addEventListener('click', () => {
   updatePrefs({ sound: !prefs.sound });
   sound.playToggle(prefs.sound);
   ui.input.focus();
 });
 
-for (const id of ['#restart', '#again']) {
-  const button = $(id);
+const actions = {
+  '#restart': () => newTest(),
+  '#again': () => newTest(),
+  // Repite el mismo texto con la misma configuración que la prueba anterior.
+  '#repeat': () => newTest({ ...current, words: current.words }),
+  '#practice-keys': () => newTest({
+    mode: 'palabras',
+    focusKeys: test.topErrors(current).map(({ key }) => key),
+  }),
+};
+for (const [selector, action] of Object.entries(actions)) {
+  const button = $(selector);
   sound.bindButtonSound(button);
-  button.addEventListener('click', newTest);
+  button.addEventListener('click', action);
 }
 
 // Las posiciones del cursor dependen del ancho del texto: se recalculan al cambiar el tamaño.
