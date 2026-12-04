@@ -3,82 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f9fafb">
-  <meta name="description" content="OG Type: un espacio tranquilo para practicar mecanografía y seguir tu progreso.">
-  <title>OG Type — Encuentra tu ritmo</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="description" content="OG Type: practica mecanografía sin distracciones, con sonidos de teclado reales.">
+  <title>OG Type — Escribe a tu ritmo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="shell nav" aria-label="Navegación principal">
-      <a class="brand" href="#inicio" aria-label="OG Type, ir al inicio">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8"/></svg></span>
-        og<span class="brand-accent">type</span>
-      </a>
-      <div class="nav-links"><a class="current" href="#practica">Practicar</a><a href="#guia">Cómo funciona</a></div>
-      <a class="nav-badge" href="#practica">Empezar a practicar</a>
-    </nav>
-  </header>
-  <main id="inicio" class="shell">
-    <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Encuentra tu ritmo.<br><em>Una tecla a la vez.</em></h1>
-      <p>Un lugar sencillo para escribir con más fluidez. Enfócate en las palabras; nosotros medimos tu avance.</p>
-    </section>
-    <section id="practica" class="workspace" aria-label="Práctica de mecanografía">
-      <div class="practice">
-        <div class="panel-heading">
-          <div><h2>Tu práctica comienza aquí</h2><p>Escribe la palabra oscura; el temporizador arrancará con tu primera letra.</p></div>
-          <span class="live-dot" id="status">Escribe para comenzar</span>
-        </div>
-        <div class="controls">
-          <span class="control-label">Duración</span>
-          <div class="segmented" role="group" aria-label="Duración de la prueba">
-            <button class="duration" type="button" data-seconds="15" aria-pressed="false">15 s</button>
-            <button class="duration active" type="button" data-seconds="30" aria-pressed="true">30 s</button>
-            <button class="duration" type="button" data-seconds="60" aria-pressed="false">60 s</button>
-            <button class="duration" type="button" data-seconds="120" aria-pressed="false">120 s</button>
-          </div>
-          <label class="language-wrap"><span class="control-label">Idioma</span><select id="language" aria-label="Idioma de las palabras"><option value="es">Español</option><option value="en">English</option></select></label>
-          <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Activar sonido de teclas" title="Sonido de teclas desactivado">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9a5 5 0 0 1 0 6"/><path d="M20 6a9 9 0 0 1 0 12"/></svg><span>Sonido</span>
-          </button>
-        </div>
-        <div id="typing-area" class="typing-surface" tabindex="0" role="group" aria-label="Palabras para escribir. Pulsa aquí y empieza a teclear.">
-          <div id="reading" class="reading" aria-hidden="true"></div>
-          <span id="current-word" class="sr-only" aria-live="polite"></span>
-          <span id="start-hint" class="surface-hint">Empieza aquí: escribe la palabra más oscura</span>
-          <input id="typing-input" class="typing-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Escribe las palabras que aparecen en la pantalla">
-        </div>
-        <div id="result" class="result" aria-live="polite">
-          <h3>Buen trabajo.</h3>
-          <p id="result-message">Cada sesión es un paso más hacia tu ritmo.</p>
-          <div class="result-stats"><div><strong id="result-wpm">0</strong><span>Palabras por minuto</span></div><div><strong id="result-accuracy">0%</strong><span>Precisión</span></div></div>
-          <button id="retry" class="primary-button" type="button">Intentar de nuevo</button>
-        </div>
-        <div class="progress-track" aria-hidden="true"><div id="progress"></div></div>
-        <div class="panel-footer">
-          <div class="time-group"><span id="timer" aria-live="off">30</span><span>segundos restantes</span></div>
-          <button id="reset" class="reset" type="button" aria-label="Reiniciar práctica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Reiniciar</button>
-        </div>
-        <p class="shortcut-hint">Atajos: <kbd>Espacio</kbd> siguiente palabra · <kbd>Tab</kbd> hasta Reiniciar + <kbd>Enter</kbd> · <kbd>Esc</kbd> reiniciar</p>
+  <header class="topbar chrome">
+    <a class="brand" href="/" aria-label="OG Type, reiniciar">
+      <span class="brand-prompt" aria-hidden="true">&gt;_</span><span>og<span class="accent">.type</span></span>
+    </a>
+
+    <div class="toolbar" role="toolbar" aria-label="Ajustes de la prueba">
+      <div class="option-group" role="group" aria-label="Modo">
+        <button type="button" data-mode="palabras">palabras</button>
+        <button type="button" data-mode="codigo">código</button>
+        <button type="button" data-mode="citas">citas</button>
+        <button type="button" data-mode="zen">zen</button>
       </div>
-      <aside class="insights" aria-label="Estadísticas de la sesión">
-        <h2>Tu progreso, en vivo.</h2><p>Una vista clara de lo que estás logrando ahora mismo.</p>
-        <div class="metric"><span class="metric-label">Velocidad</span><div class="metric-value"><span id="live-wpm">0</span><small>PPM</small></div></div>
-        <div class="metric accuracy-metric"><span class="metric-label">Precisión</span><div class="metric-value"><span id="live-accuracy">—</span><small>%</small></div><div id="accuracy-track" class="accuracy-track" role="progressbar" aria-label="Precisión" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Sin datos"><span id="accuracy-fill"></span></div></div>
-        <div class="personal-best"><span>Mejor resultado en este dispositivo</span><strong id="best">Aún no hay sesiones</strong></div>
-      </aside>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="option-group" role="group" aria-label="Duración en segundos" id="durations">
+        <button type="button" data-duration="15">15</button>
+        <button type="button" data-duration="30">30</button>
+        <button type="button" data-duration="60">60</button>
+        <button type="button" data-duration="120">120</button>
+      </div>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="option-group" role="group" aria-label="Idioma">
+        <button type="button" data-language="es">es</button>
+        <button type="button" data-language="en">en</button>
+      </div>
+      <span class="divider" aria-hidden="true"></span>
+      <button type="button" class="icon-button" id="sound-toggle" aria-pressed="true" aria-label="Sonido de teclas">
+        <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9a5 5 0 0 1 0 6"/><path d="M20 6a9 9 0 0 1 0 12"/></svg>
+        <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="test" id="test" aria-label="Prueba de mecanografía">
+      <div class="live" aria-hidden="true">
+        <span id="timer">30</span>
+        <span id="live-wpm" class="live-wpm">0 ppm</span>
+      </div>
+
+      <label class="typing" id="typing">
+        <span class="sr-only">Escribe el texto que ves. Espacio pasa a la siguiente palabra.</span>
+        <span class="words-window" aria-hidden="true">
+          <span class="words" id="words"></span>
+          <span class="caret" id="caret"></span>
+        </span>
+        <input id="input" class="typing-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <span class="focus-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg>
+          Haz clic aquí o pulsa cualquier tecla para escribir
+        </span>
+      </label>
+      <span class="sr-only" id="current-word" aria-live="polite"></span>
+
+      <button type="button" class="icon-button restart" id="restart" aria-label="Reiniciar prueba">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+      </button>
     </section>
-    <section id="guia" class="guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">Así de simple.</h2>
-      <div class="guide-list">
-        <div class="guide-item"><strong>Elige tu ritmo</strong><p>Selecciona la duración y el idioma que prefieras.</p></div>
-        <div class="guide-item"><strong>Escribe sin distracciones</strong><p>Usa la barra espaciadora para pasar a la siguiente palabra.</p></div>
-        <div class="guide-item"><strong>Observa tu avance</strong><p>Revisa tu velocidad y precisión al terminar.</p></div>
+
+    <section class="result" id="result" hidden aria-live="polite" aria-labelledby="result-title">
+      <h1 class="sr-only" id="result-title">Resultado</h1>
+      <div class="result-stats">
+        <div><span>ppm</span><strong id="result-wpm">0</strong></div>
+        <div><span>precisión</span><strong id="result-accuracy">0%</strong></div>
+        <div class="result-meta">
+          <span id="result-config"></span>
+          <span id="result-words"></span>
+          <span id="result-best"></span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="primary-button" id="again">Otra vez</button>
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div class="shell footer-inner"><span>OG Type · Escribir mejor se practica.</span><span>Tu mejor resultado se guarda solo en este dispositivo.</span></div></footer>
+
+  <footer class="hints chrome">
+    <span><kbd>esc</kbd> reiniciar</span>
+    <span><kbd>espacio</kbd> siguiente palabra</span>
+    <span><kbd>tab</kbd> + <kbd>enter</kbd> otra vez</span>
+  </footer>
 </body>
 </html>
