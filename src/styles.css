@@ -211,6 +211,24 @@ body.is-typing .caret { animation: none; }
 .next { justify-content: space-between; }
 .result-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 0; }
 .result-actions .primary-button[hidden] { display: none; }
+
+/* Bloqueo breve tras terminar: botones apagados y una barra que se llena hasta poder usarlos. */
+.result-actions { position: relative; }
+.result-actions button { transition: opacity .25s var(--ease); }
+.result.is-locked .result-actions button { opacity: .35; cursor: wait; }
+.result.is-locked .result-actions::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: result-lock var(--lock-ms, 1.5s) linear forwards;
+}
+@keyframes result-lock { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .secondary-button {
   min-height: 46px;
   padding: 0 18px;

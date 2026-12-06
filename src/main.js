@@ -46,11 +46,18 @@ let ticker = 0;
 let deadline = 0;
 let scroll = 0;
 
+// Tras terminar, los resultados quedan bloqueados un momento: así un espacio o un Enter
+// que se escribía justo al acabar no reinicia la prueba antes de poder leerlos.
+const RESULT_LOCK_MS = 1500;
+let resultLock = 0;
+const resultsLocked = () => resultLock !== 0;
+
 /* ---------- Ciclo de vida de la prueba ---------- */
 
 /** Empieza una prueba con las preferencias; `options` permite repetir un texto o centrarse en teclas. */
 function newTest(options = {}) {
   stopClock();
+  unlockResults({ focus: false });
   current = test.createTest({ ...prefs, ...options });
   scroll = 0;
   renderWords(ui.words, current.words);
@@ -146,8 +153,47 @@ function showResult() {
 
   ui.testSection.hidden = true;
   ui.resultSection.hidden = false;
-  (ui.result.practiceKeys.hidden ? $('#repeat') : ui.result.practiceKeys).focus();
+  lockResults();
 }
+
+function resultButtons() {
+  return $$('.result-actions button');
+}
+
+function lockResults() {
+  clearTimeout(resultLock);
+  ui.resultSection.classList.add('is-locked');
+  ui.resultSection.style.setProperty('--lock-ms', `${RESULT_LOCK_MS}ms`);
+  resultButtons().forEach((b) => b.setAttribute('aria-disabled', 'true'));
+  // Nada tiene el foco mientras dura el bloqueo, así ninguna tecla activa un botón.
+  document.activeElement?.blur();
+  resultLock = setTimeout(() => unlockResults(), RESULT_LOCK_MS);
+}
+
+function unlockResults({ focus = true } = {}) {
+  clearTimeout(resultLock);
+  resultLock = 0;
+  ui.resultSection.classList.remove('is-locked');
+  resultButtons().forEach((b) => b.removeAttribute('aria-disabled'));
+  if (focus && !ui.resultSection.hidden) {
+    (ui.result.practiceKeys.hidden ? $('#repeat') : ui.result.practiceKeys).focus();
+  }
+}
+
+// Fase de captura: se adelanta a los atajos (Esc) y a los botones mientras dura el bloqueo.
+document.addEventListener('keydown', (event) => {
+  if (!resultsLocked()) return;
+  if ([' ', 'Enter', 'Escape', 'Tab'].includes(event.key)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+document.addEventListener('click', (event) => {
+  if (resultsLocked() && event.target.closest('.result-actions')) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
 
 /** Resumen de la configuración de una prueba, p. ej. «palabras · es sin tildes · 30s». */
 function describe({ mode, language, accents, duration, focusKeys }) {
