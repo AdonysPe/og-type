@@ -43,18 +43,19 @@ const MODE_LABELS = { palabras: 'palabras', codigo: 'código', citas: 'citas', z
 const prefs = loadPrefs();
 let current;
 let ticker = 0;
+let deadline = 0;
 let scroll = 0;
 
 /* ---------- Ciclo de vida de la prueba ---------- */
 
 /** Empieza una prueba con las preferencias; `options` permite repetir un texto o centrarse en teclas. */
 function newTest(options = {}) {
-  clearInterval(ticker);
+  stopClock();
   current = test.createTest({ ...prefs, ...options });
   scroll = 0;
   renderWords(ui.words, current.words);
   ui.input.value = '';
-  ui.timer.textContent = test.isTimed(current) ? current.duration : '0';
+  renderTimer(Date.now());
   ui.liveWpm.textContent = '0 ppm';
   ui.testSection.hidden = false;
   ui.resultSection.hidden = true;
@@ -68,22 +69,60 @@ function startIfNeeded() {
   test.start(current, Date.now());
   setTyping(true);
   ticker = setInterval(tick, 100);
+  // Fin exacto de la cuenta atrás, aunque el intervalo se retrase (pestaña en segundo plano).
+  if (test.isTimed(current)) deadline = setTimeout(endTest, current.duration * 1000);
+}
+
+function stopClock() {
+  clearInterval(ticker);
+  clearTimeout(deadline);
+}
+
+/** Segundos finales en los que la cuenta atrás se pone roja y parpadea. */
+const warningSeconds = (duration) => Math.min(10, Math.ceil(duration / 3));
+const CRITICAL_SECONDS = 3;
+
+/** Cuenta atrás en las pruebas con tiempo; en zen (sin límite) muestra las palabras escritas. */
+function renderTimer(now) {
+  const timed = test.isTimed(current);
+  ui.timer.classList.toggle('is-count', !timed);
+  if (!timed) {
+    ui.timer.textContent = current.typed.length;
+    ui.timer.classList.remove('is-warning', 'is-critical');
+    return 1;
+  }
+  const remaining = test.remainingSeconds(current, now);
+  const shown = Math.max(0, Math.ceil(remaining));
+  ui.timer.textContent = shown;
+  const running = current.startedAt > 0 && !test.isFinished(current);
+  ui.timer.classList.toggle('is-warning', running && shown <= warningSeconds(current.duration));
+  ui.timer.classList.toggle('is-critical', running && shown <= CRITICAL_SECONDS);
+  return remaining;
 }
 
 function tick() {
+  if (test.isFinished(current)) return;
   const now = Date.now();
   test.sample(current, now);
-  const remaining = test.remainingSeconds(current, now);
-  ui.timer.textContent = test.isTimed(current) ? Math.ceil(remaining) : current.typed.length;
+  const remaining = renderTimer(now);
   ui.liveWpm.textContent = `${test.stats(current, now).wpm} ppm`;
   if (remaining <= 0) endTest();
 }
 
+/** True si se acabó el tiempo: termina la prueba en vez de aceptar más letras. */
+function timeIsUp() {
+  if (!current.startedAt || !test.isTimed(current)) return false;
+  if (test.remainingSeconds(current, Date.now()) > 0) return false;
+  endTest();
+  return true;
+}
+
 function endTest() {
-  clearInterval(ticker);
+  stopClock();
   const now = Date.now();
   test.sample(current, now);
   test.finish(current, now);
+  renderTimer(now);
   setTyping(false);
   showResult();
 }
@@ -149,7 +188,7 @@ function commit() {
 /* ---------- Teclado ---------- */
 
 ui.input.addEventListener('input', () => {
-  if (test.isFinished(current)) return;
+  if (test.isFinished(current) || timeIsUp()) return;
   // En móviles, al pegar o con autocompletado pueden llegar varias palabras a la vez:
   // cada espacio confirma la palabra anterior, igual que la barra espaciadora.
   const parts = ui.input.value.split(/\s/);
@@ -169,6 +208,7 @@ ui.input.addEventListener('input', () => {
 ui.input.addEventListener('keydown', (event) => {
   if (event.key !== ' ') return;
   event.preventDefault();
+  if (test.isFinished(current) || timeIsUp()) return;
   if (current.current) sound.keyDown({ space: true });
   commit();
 });
@@ -194,7 +234,8 @@ document.addEventListener('keydown', (event) => {
 function applyPrefs() {
   $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === prefs.mode));
   $$('[data-duration]').forEach((b) => {
-    b.setAttribute('aria-pressed', Number(b.dataset.duration) === prefs.duration);
+    // En zen no hay límite de tiempo: ninguna duración aparece seleccionada.
+    b.setAttribute('aria-pressed', prefs.mode !== 'zen' && Number(b.dataset.duration) === prefs.duration);
     b.disabled = prefs.mode === 'zen';
   });
   $$('[data-language]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.language === prefs.language));
@@ -253,6 +294,11 @@ for (const [selector, action] of Object.entries(actions)) {
   sound.bindButtonSound(button);
   button.addEventListener('click', action);
 }
+
+// Al volver a la pestaña, el contador se pone al día (y termina la prueba si ya acabó el tiempo).
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && current?.startedAt) tick();
+});
 
 // Las posiciones del cursor dependen del ancho del texto: se recalculan al cambiar el tamaño.
 window.addEventListener('resize', () => current && !test.isFinished(current) && refreshWord());
