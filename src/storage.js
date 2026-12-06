@@ -20,7 +20,17 @@ function write(key, value) {
 
 const DEFAULT_PREFS = { mode: 'palabras', duration: 30, language: 'es', accents: true, sound: true };
 
-export const loadPrefs = () => ({ ...DEFAULT_PREFS, ...read(PREFS_KEY, {}) });
+const MODES = ['palabras', 'codigo', 'citas', 'zen'];
+const DURATIONS = [15, 30, 60, 120];
+
+/** Preferencias guardadas, con valores por defecto si faltan o no son válidos (30 s, palabras). */
+export function loadPrefs() {
+  const prefs = { ...DEFAULT_PREFS, ...read(PREFS_KEY, {}) };
+  prefs.duration = Number(prefs.duration);
+  if (!DURATIONS.includes(prefs.duration)) prefs.duration = DEFAULT_PREFS.duration;
+  if (!MODES.includes(prefs.mode)) prefs.mode = DEFAULT_PREFS.mode;
+  return prefs;
+}
 export const savePrefs = (prefs) => write(PREFS_KEY, prefs);
 
 const bestKey = ({ mode, language, duration }) =>

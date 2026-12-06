@@ -234,9 +234,8 @@ document.addEventListener('keydown', (event) => {
 function applyPrefs() {
   $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === prefs.mode));
   $$('[data-duration]').forEach((b) => {
-    // En zen no hay límite de tiempo: ninguna duración aparece seleccionada.
+    // En zen no hay límite de tiempo: ninguna duración aparece seleccionada, pero se pueden pulsar.
     b.setAttribute('aria-pressed', prefs.mode !== 'zen' && Number(b.dataset.duration) === prefs.duration);
-    b.disabled = prefs.mode === 'zen';
   });
   $$('[data-language]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.language === prefs.language));
   ui.accentsToggle.setAttribute('aria-pressed', prefs.accents);
@@ -254,7 +253,8 @@ function updatePrefs(changes) {
 
 const settings = [
   ['[data-mode]', (b) => ({ mode: b.dataset.mode })],
-  ['[data-duration]', (b) => ({ duration: Number(b.dataset.duration) })],
+  // Elegir una duración desde zen vuelve a una prueba con tiempo.
+  ['[data-duration]', (b) => ({ duration: Number(b.dataset.duration), ...(prefs.mode === 'zen' && { mode: 'palabras' }) })],
   ['[data-language]', (b) => ({ language: b.dataset.language })],
 ];
 for (const [selector, toChange] of settings) {
